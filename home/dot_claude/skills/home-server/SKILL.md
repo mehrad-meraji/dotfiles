@@ -43,7 +43,7 @@ Run `scutil --get ComputerName`.
 
 ## Runtime
 
-- Docker runs in **colima** (profile `default`, 10 CPU, 12 GiB, 250 GiB disk). Not OrbStack, not Docker Desktop. Docker CLI is Homebrew's.
+- Docker runs in **colima** (profile `default`, 10 CPU, 24 GiB, 250 GiB disk; raised from 12 GiB on 2026-11-16 after CI builds OOM-froze the VM). Started by `brew services` (`sh.brew.colima`), config `~/.colima/default/colima.yaml`: to resize, edit `memory:` there, then `colima stop` and `brew services start colima` (restarts every stack for about a minute). Not OrbStack, not Docker Desktop. Docker CLI is Homebrew's.
 - Published ports show up on the host as owned by `ssh`. That is colima's port forwarding. It is normal.
 - On the host: `git`, `gh`, `node`, `bun` (`~/.bun/bin`), system `python3`, `restic`, `cloudflared`, `tailscale` (Homebrew, `/opt/homebrew/bin/tailscale`).
 - **Not** on the host: `php`, `composer`, `pnpm`, `mise`, `psql`. Run those inside containers. Dump Postgres inside its own container (`docker exec <db> pg_dumpall -U postgres`), because the stacks use Postgres 15, 16, 17 and 18.
@@ -86,7 +86,7 @@ Archived stacks: `~/Services/_archive/`.
   - CI: `tea actions runs list --output json`. `tea actions runs logs` is broken on Forgejo, so for logs use `tea api repos/<o>/<r>/actions/runs/<run>/jobs | jq '.[].id'` and then `tea api repos/<o>/<r>/actions/jobs/<job>/logs`.
   - Anything else: `tea api <path>` (the path is relative to `/api/v1`).
   - The token cannot create or delete repos (that needs `write:user` or admin). Ask the user for those.
-- Forgejo runner `home-server` (LaunchAgent `com.mehrad.forgejo-runner`), one job at a time. Labels: `home-server`, `self-hosted`, `macOS`, `ARM64`, plus Docker labels `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-22.04`. CI job containers are named `FORGEJO-ACTIONS-TASK-*`.
+- Forgejo runner `home-server` (LaunchAgent `com.mehrad.forgejo-runner`), `capacity: 2` (two jobs at once). Docker-label job containers are capped at 6 GiB, no swap (`container.options`, since 2026-11-16; taskscape CI peaks about 2 GiB). Host-label jobs are not capped, and `docker build` ignores `--memory` under BuildKit, so host builds must limit themselves (fuckdougford's Next build uses `experimental.cpus: 2`). CI jobs run in the same colima VM as the production stacks. Labels: `home-server`, `self-hosted`, `macOS`, `ARM64`, plus Docker labels `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-22.04`. CI job containers are named `FORGEJO-ACTIONS-TASK-*`.
 - On Forgejo, use `https://data.forgejo.org/forgejo/upload-artifact@v4` (and `download-artifact`), not the GitHub `actions/*-artifact@v4`.
 - GitHub Actions runners (LaunchAgents `actions.runner.*`) for: `mehrad-meraji/forage`, `hot-glue`, `provincial-receipts` (fuckdougford), `sentinel`, `taskscape-laravel`, and the `SOOPERCOOLER` org.
 - Renovate runs from LaunchAgent `local.renovate`.
