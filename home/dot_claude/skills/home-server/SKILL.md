@@ -37,7 +37,7 @@ Run `scutil --get ComputerName`.
   docker ps
   EOF
   ```
-- Give every `colima ssh` inside such a script `</dev/null`, or it eats the rest of the script.
+- Give every `colima ssh` and every `docker exec -T` / `docker compose exec -T` inside such a script `</dev/null`, or it eats the rest of the script: later commands never run and print nothing. This bit sessions 4 times (see `~/code/papercuts.md`).
 - Tailnet name: `home-server.tail0c1e4d.ts.net`, IP `100.114.134.125`. LAN `192.168.2.139`.
 - Nothing is open to the internet. Public traffic comes only through Cloudflare Tunnels (one `cloudflared` container per stack, token-based).
 
@@ -46,7 +46,8 @@ Run `scutil --get ComputerName`.
 - Docker runs in **colima** (profile `default`, 10 CPU, 24 GiB, 250 GiB disk; raised from 12 GiB on 2026-11-16 after CI builds OOM-froze the VM). Started by `brew services` (`sh.brew.colima`), config `~/.colima/default/colima.yaml`: to resize, edit `memory:` there, then `colima stop` and `brew services start colima` (restarts every stack for about a minute). Not OrbStack, not Docker Desktop. Docker CLI is Homebrew's.
 - Published ports show up on the host as owned by `ssh`. That is colima's port forwarding. It is normal.
 - On the host: `git`, `gh`, `node`, `bun` (`~/.bun/bin`), system `python3`, `restic`, `cloudflared`, `tailscale` (Homebrew, `/opt/homebrew/bin/tailscale`).
-- **Not** on the host: `php`, `composer`, `pnpm`, `mise`, `psql`. Run those inside containers. Dump Postgres inside its own container (`docker exec <db> pg_dumpall -U postgres`), because the stacks use Postgres 15, 16, 17 and 18.
+- **Not** on the host: `php`, `composer`, `pnpm`, `mise`, `psql`. Run those inside containers. Dump Postgres inside its own container (`docker exec <db> pg_dumpall -U postgres`), because the stacks use Postgres 15, 16, 17, 18 and 19.
+- Exception: Homebrew `postgresql@19` (keg-only, installed 2026-11-25) is on the host, so sooperarrt's CI backup tests find `pg_dump`/`pg_restore`/`psql` 19 at `/opt/homebrew/opt/postgresql@19/bin`. It is not on PATH and its service is not started; do not `brew services start` it. When sooperarrt moves to Postgres 20, install `postgresql@20` the same way.
 - Syncthing runs here as the always-on hub for the Obsidian vault (iCloud Drive on, vault kept downloaded).
 - No secrets for laptops live here (`hasSecrets = false` in chezmoi). `rbw` is installed; `.env.age` files decrypt with `~/.ssh/key_age`.
 
@@ -86,7 +87,7 @@ Archived stacks: `~/Services/_archive/`.
   - CI: `tea actions runs list --output json`. `tea actions runs logs` is broken on Forgejo, so for logs use `tea api repos/<o>/<r>/actions/runs/<run>/jobs | jq '.[].id'` and then `tea api repos/<o>/<r>/actions/jobs/<job>/logs`.
   - Anything else: `tea api <path>` (the path is relative to `/api/v1`).
   - The token cannot create or delete repos (that needs `write:user` or admin). Ask the user for those.
-- Forgejo runner `home-server` (LaunchAgent `com.mehrad.forgejo-runner`), `capacity: 2` (two jobs at once). Docker-label job containers are capped at 6 GiB, no swap (`container.options`, since 2026-11-16; taskscape CI peaks about 2 GiB). Host-label jobs are not capped, and `docker build` ignores `--memory` under BuildKit, so host builds must limit themselves (fuckdougford's Next build uses `experimental.cpus: 2`). CI jobs run in the same colima VM as the production stacks. Labels: `home-server`, `self-hosted`, `macOS`, `ARM64`, plus Docker labels `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-22.04`. CI job containers are named `FORGEJO-ACTIONS-TASK-*`.
+- Forgejo runner `home-server` (LaunchAgent `com.mehrad.forgejo-runner`), `capacity: 4` (four jobs at once, since 2026-11-27). Docker-label job containers are capped at 4 GiB, no swap (`container.options`; taskscape CI peaks about 2 GiB). Keep capacity × cap + the live stacks (about 6.5 GiB) under the VM's 24 GiB. The job cache listens on `192.168.5.2:49579` (colima's host address); without a fixed `cache.host` the runner guessed an address job containers could not reach and every cache step hung about 2.5 minutes. Host-label jobs are not capped, and `docker build` ignores `--memory` under BuildKit, so host builds must limit themselves (fuckdougford's Next build uses `experimental.cpus: 2`). CI jobs run in the same colima VM as the production stacks. Labels: `home-server`, `self-hosted`, `macOS`, `ARM64`, plus Docker labels `ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-22.04`. CI job containers are named `FORGEJO-ACTIONS-TASK-*`.
 - On Forgejo, use `https://data.forgejo.org/forgejo/upload-artifact@v4` (and `download-artifact`), not the GitHub `actions/*-artifact@v4`.
 - GitHub Actions runners (LaunchAgents `actions.runner.*`) for: `mehrad-meraji/forage`, `hot-glue`, `provincial-receipts` (fuckdougford), `sentinel`, `taskscape-laravel`, and the `SOOPERCOOLER` org.
 - Renovate runs from LaunchAgent `local.renovate`.
