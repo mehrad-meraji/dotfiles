@@ -1,8 +1,8 @@
-# Repos cloned into ~/Projects on a new machine, once, by
-# .chezmoiscripts/darwin/run_onchange_after_20_clone-projects.sh.tmpl.
-# Never pulled or reconciled afterwards: they are your working checkouts.
+# Reference list of repos for ~/Projects. Nothing clones them automatically:
+# chezmoi apply never touches ~/Projects. Clone one by hand with
+# `git clone <url> ~/Projects/<name>`.
 # Removed on purpose: penpot, searxng (upstream clones), mmr-web (work org).
-# Moved repos use their Forgejo URL (tailnet only): the tailnet must be up before clone-projects runs.
+# Moved repos use their Forgejo URL (tailnet only): the tailnet must be up to clone them.
 # Repos that stay on GitHub keep their GitHub URL.
 
 [[projects]]
