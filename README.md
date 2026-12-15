@@ -33,7 +33,10 @@ which scripts run.
 | Role | Gets | Skips |
 |---|---|---|
 | `laptop` | shared + laptop packages, GUI apps, Bitwarden secrets | server scripts |
+| `work` | shared + a small work list (`[homebrew.work]` in `homebrew-packages.toml`); never reads Bitwarden (`hasSecrets` and `hasVault` both off); no karabiner, terminal-theme agent or rustup | personal apps, secrets, server scripts |
 | `server` | shared + `cloudflared`, `colima`, `docker`, `docker-compose`, `pinentry-mac`, `rbw`, `restic`, `tailscale`; `hasSecrets` forced off, `hasVault` on; the scripts in [Server](#server) | rustup, karabiner, laptop LaunchAgents, alacritty/zellij/zed config, the `Projects/*` externals |
+
+Work Mac: `MACHINE_ROLE=work sh bootstrap.sh`. It skips Bitwarden on its own.
 
 For a throwaway test VM, skip Bitwarden entirely so no real secret enters it:
 
@@ -44,7 +47,7 @@ CHEZMOI_NO_SECRETS=1 MACHINE_ROLE=server sh bootstrap.sh
 `--promptString` is keyed by the **prompt text**, not the variable name:
 
 ```sh
-chezmoi init --apply --promptString "Machine role (laptop/server)=server"
+chezmoi init --apply --promptString "Machine role (laptop/server/work)=server"
 ```
 
 `--promptString machineRole=server` is silently ignored and you get `laptop`.
@@ -130,7 +133,7 @@ up without it:
 rbw config set email <you@example.com>
 rbw config set pinentry pinentry-mac   # the TTY pinentries cannot prompt
 rbw login
-chezmoi init --promptString "Machine role (laptop/server)=server"
+chezmoi init --promptString "Machine role (laptop/server/work)=server"
 ```
 
 `pinentry-mac` matters more than it looks. With the default `pinentry`, an apply

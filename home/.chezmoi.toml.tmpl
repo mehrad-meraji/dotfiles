@@ -1,5 +1,6 @@
-{{- $machineRole := promptStringOnce . "machineRole" "Machine role (laptop/server)" "laptop" -}}
-{{- $hasVault := and (lookPath "rbw") (not (env "CHEZMOI_NO_SECRETS")) -}}
+{{- $machineRole := promptStringOnce . "machineRole" "Machine role (laptop/server/work)" "laptop" -}}
+{{- /* work Macs never read the personal vault, even if rbw is installed. */ -}}
+{{- $hasVault := and (lookPath "rbw") (not (env "CHEZMOI_NO_SECRETS")) (ne $machineRole "work") -}}
 {{- $hasSecrets := and (eq $machineRole "laptop") $hasVault -}}
 {{- $brewPrefix := "/opt/homebrew" -}}
 {{- if ne .chezmoi.arch "arm64" }}{{ $brewPrefix = "/usr/local" }}{{ end -}}
@@ -14,7 +15,7 @@ encryption = "age"
 
 [data]
   homebrewPath = {{ $brewPrefix | quote }}
-  # "laptop" or "server". Picks the homebrew package set and gates the
+  # "laptop", "server" or "work". Picks the homebrew package set and gates the
   # server-only scripts. Asked once at `chezmoi init`.
   machineRole = {{ $machineRole | quote }}
   # false on machines without Bitwarden (work, servers). Secret-backed files are

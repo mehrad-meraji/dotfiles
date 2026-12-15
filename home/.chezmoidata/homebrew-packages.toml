@@ -1,5 +1,5 @@
 # Packages are split by machine role. `machineRole` is set at `chezmoi init`
-# (see .chezmoi.toml.tmpl) and picks which of laptop/server is merged on top
+# (see .chezmoi.toml.tmpl) and picks which of laptop/server/work is merged on top
 # of shared.
 
 [homebrew]
@@ -104,6 +104,28 @@ casks = [
   "vlc",
   "webpquicklook",
   "zed",
+  "zoom",
+]
+
+# ------------------------------------------------------------------ work ----
+# Work Mac: no Bitwarden, no personal apps. Trim or extend this list freely.
+[homebrew.work]
+brews = [
+  "bat-extras",
+  "gitleaks",
+  "lazygit",
+  "mise",
+  "pnpm",
+]
+casks = [
+  "appcleaner",
+  "claude",
+  "google-chrome",
+  "obsidian",
+  "raycast",
+  "slack",
+  "stats",
+  "syncthing-app",
   "zoom",
 ]
 

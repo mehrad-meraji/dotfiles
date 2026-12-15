@@ -22,11 +22,13 @@ step() { printf '\n\033[1;34m==>\033[0m %s\n' "$1"; }
 #    forces off for the server.
 ROLE=${MACHINE_ROLE:-}
 if [ -z "$ROLE" ]; then
-  printf 'Machine role (laptop/server) [laptop]: '
+  printf 'Machine role (laptop/server/work) [laptop]: '
   read -r ROLE
 fi
 ROLE=${ROLE:-laptop}
-case $ROLE in laptop|server) ;; *) echo "role must be laptop or server, got: $ROLE" >&2; exit 1 ;; esac
+case $ROLE in laptop|server|work) ;; *) echo "role must be laptop, server or work, got: $ROLE" >&2; exit 1 ;; esac
+# A work Mac never touches the personal vault: skip Bitwarden and the age key.
+[ "$ROLE" = work ] && export CHEZMOI_NO_SECRETS=1
 
 # 1. Xcode command line tools — git and the compilers Homebrew needs.
 if ! xcode-select -p >/dev/null 2>&1; then
@@ -90,6 +92,6 @@ if chezmoi git -- rev-parse --git-dir >/dev/null 2>&1; then
   chezmoi git -- pull --ff-only
 fi
 step "Running chezmoi init --apply"
-chezmoi init --apply --promptString "Machine role (laptop/server)=$ROLE" "$GITHUB_USER"
+chezmoi init --apply --promptString "Machine role (laptop/server/work)=$ROLE" "$GITHUB_USER"
 
 step "Done. Open a new terminal."

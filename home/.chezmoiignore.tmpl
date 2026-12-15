@@ -50,9 +50,11 @@ Library/LaunchAgents/com.mehrad.sentinel-agent.plist
        role-gated, but launchd loads every plist in ~/Library/LaunchAgents at
        login whether or not anything called launchctl, so the files themselves
        must stay off the server. */}}
-{{ if eq .machineRole "server" }}
+{{ if ne .machineRole "laptop" }}
 Library/LaunchAgents/com.mehrad.sync-terminal-theme.plist
 .local/bin/sync-terminal-theme
+{{ end }}
+{{ if eq .machineRole "server" }}
 .config/alacritty/**
 .config/zellij/**
 .config/zed/**
